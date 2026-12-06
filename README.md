@@ -86,13 +86,25 @@ sequenceDiagram
     end
 ```
 
-## Interactive Terminal UI (`cli_ui.py`)
+## Repository structure
 
-A mouse-clickable terminal dashboard wraps the unit tests, LOBSTER replays, saved benchmarks, and IEX advisor using `prompt_toolkit` and `rich`.
+```text
+.
+├── README.md          # Concept, architecture diagrams, UI showcase & run commands
+├── SUBMISSION.md      # Technical engineering report (<= 800 words)
+├── Dockerfile         # Production container definition
+├── pyproject.toml     # Project metadata & pinned runtime dependencies
+├── src/               # Modular core, replay engine, IEX advisor & Terminal UI
+└── tests/             # Unit, edge-case & risk-invariant test suite
+```
+
+## Interactive Terminal UI (`src/cli_ui.py`)
+
+A mouse-clickable terminal dashboard wraps the test suite, LOBSTER replays, saved benchmarks, and IEX advisor using `prompt_toolkit` and `rich`.
 
 ```sh
-python -m pip install rich prompt_toolkit tzdata
-python cli_ui.py
+python -m pip install -e .
+python src/cli_ui.py
 ```
 
 - **Mouse**: Click any command (`[1]`–`[8]`, `[Q]`) in the left sidebar or any action pill (`Run Selected`, `Tests`, `Custom Replay`, `Benchmarks`, `Quit`) in the top toolbar, and scroll results with the mouse wheel.
@@ -120,10 +132,17 @@ python cli_ui.py
 Use Python 3.10 or later. On Windows install the time-zone database with `python -m pip install tzdata`. Run these commands from the directory containing this README. Download the AAPL and MSFT 10-level ZIPs for June 21, 2012 from the [official LOBSTER samples](https://php.lobsterdata.com/info/DataSamples.php). Leave them zipped.
 
 ```sh
-python -m unittest -v
-python replay.py LOBSTER_SampleFile_AAPL_2012-06-21_10.zip
-python replay.py LOBSTER_SampleFile_MSFT_2012-06-21_10.zip
-python replay.py LOBSTER_SampleFile_AAPL_2012-06-21_10.zip --lag-ms 100 --queue-scale 2
+python -m unittest discover -s tests -v
+python src/replay.py LOBSTER_SampleFile_AAPL_2012-06-21_10.zip
+python src/replay.py LOBSTER_SampleFile_MSFT_2012-06-21_10.zip
+python src/replay.py LOBSTER_SampleFile_AAPL_2012-06-21_10.zip --lag-ms 100 --queue-scale 2
+```
+
+### Run via Docker
+
+```sh
+docker build -t market-making-itr .
+docker run --rm market-making-itr
 ```
 
 The three example JSON files contain the actual runs, including input SHA-256 hashes, costs, assumed delay, split, fill counts, position limits and markouts. The source archive can have a different local filename. Each symbol trains on the first two thirds of its session by elapsed time and evaluates on the last third, starting flat. Labels expire before the split. No fitted parameters are shared between the tickers. AAPL was used during development. MSFT was the second-symbol check. Both share a date, so additional dates are essential for independent validation.
@@ -152,9 +171,9 @@ The last policy filled 335 AAPL shares in the standard run and 119 in the stress
 Create eligible Alpaca market-data credentials and set APCA_API_KEY_ID and APCA_API_SECRET_KEY in your local environment. The program only accesses stock market-data endpoints. It fetches IEX top-of-book quotes and trains a separate model for each symbol. Its inputs support the direction filter. The public-execution markout model in the research replay requires an execution tape.
 
 ```sh
-python advisor.py update --symbol AAPL
-python advisor.py advise --symbol AAPL --inventory 3
-python advisor.py auto --symbol AAPL
+python src/advisor.py update --symbol AAPL
+python src/advisor.py advise --symbol AAPL --inventory 3
+python src/advisor.py auto --symbol AAPL
 ```
 
 The first command backfills the latest 30 calendar days within 10:00–12:00 New York time. This deliberately narrow window keeps first-run cost and storage low and applies the same time window to training and advice. Responses are paginated. Nonempty date partitions are cached in SQLite. A session qualifies with at least 300 eligible observations. The candidate needs at least five qualifying training sessions and a subsequent validation session. Training and validation never mix dates. Labeling uses the latest observed mid at or before the horizon. The latest session's average bid/ask-direction Brier score must beat the training-frequency predictor and the incumbent on the same observations. Lower scores are better. Failed candidates remain recorded and the incumbent stays active. This is a gate for probability forecasts only. Evaluate quoting economics separately before promoting any strategy for execution.

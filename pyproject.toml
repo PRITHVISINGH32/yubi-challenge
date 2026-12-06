@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "market-making-itr"
+version = "0.1.0"
+description = "Adversarial passive market-making research replay, IEX advisor, and clickable Terminal UI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "prompt_toolkit==3.0.52",
+    "rich==15.0.0",
+    "tzdata==2025.3",
+]
+
+[project.scripts]
+mm-replay = "src.replay:main"
+mm-advisor = "src.advisor:main"
+mm-ui = "src.cli_ui:main"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
