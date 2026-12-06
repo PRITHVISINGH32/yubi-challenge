@@ -1,0 +1,61 @@
+{
+  "input": "itr_lobster_aapl.zip",
+  "sha256": "326839316d67d7819ca0541ffdf73cdb044d6ae4105cce0ef9c615e8848e9d43",
+  "events": 400391,
+  "test_events": 152745,
+  "test_start_seconds": 49800.084083775,
+  "training_seconds": 13939,
+  "test_seconds": 7089,
+  "parameters": {
+    "lag_ms": 10,
+    "fee": 0.003,
+    "queue_scale": 1,
+    "cap": 10,
+    "clip": 2,
+    "threshold": 0.45
+  },
+  "test_brier": 0.20026273198136163,
+  "prior_brier": 0.20147420778698033,
+  "policies": {
+    "fixed": {
+      "fill_events": 440,
+      "shares_filled": 874,
+      "net_pnl_usd": -29.842,
+      "max_drawdown_usd": 36.616,
+      "peak_abs_inventory": 10,
+      "pre_liquidation_inventory": 0,
+      "marked_shares_1s": 872,
+      "net_1s_markout_cents_per_share": 0.2849
+    },
+    "inventory": {
+      "fill_events": 405,
+      "shares_filled": 806,
+      "net_pnl_usd": -26.348,
+      "max_drawdown_usd": 26.888,
+      "peak_abs_inventory": 6,
+      "pre_liquidation_inventory": 0,
+      "marked_shares_1s": 804,
+      "net_1s_markout_cents_per_share": 0.2653
+    },
+    "adaptive": {
+      "fill_events": 405,
+      "shares_filled": 806,
+      "net_pnl_usd": -26.348,
+      "max_drawdown_usd": 26.888,
+      "peak_abs_inventory": 6,
+      "pre_liquidation_inventory": 0,
+      "marked_shares_1s": 804,
+      "net_1s_markout_cents_per_share": 0.2653
+    },
+    "execution_filtered": {
+      "fill_events": 170,
+      "shares_filled": 335,
+      "net_pnl_usd": 19.76,
+      "max_drawdown_usd": 7.436,
+      "peak_abs_inventory": 6,
+      "pre_liquidation_inventory": -5,
+      "marked_shares_1s": 335,
+      "net_1s_markout_cents_per_share": 1.0403
+    }
+  }
+}
